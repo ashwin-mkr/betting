@@ -1,0 +1,100 @@
+<!-- live-auction.html -->
+<div class="auction-page">
+  @if (errorMessage) {
+    <div class="error-message">{{ errorMessage }}</div>
+  } @else if (sessionId && type && ticketId) {
+    <div class="auction-container">
+      <div class="header-section">
+        <div class="header-left">
+          <h2>Auction Session</h2>
+          <p><strong>Session ID:</strong> {{ sessionId }}</p>
+          <p><strong>Type:</strong> {{ type }}</p>
+          <p><strong>Ticket ID:</strong> {{ ticketId }}</p>
+          <div class="countdown" [class.ended]="countdown <= 0">
+            <h3>Countdown: {{ countdown }}s</h3>
+          </div>
+        </div>
+      </div>
+
+      <div class="main-section">
+        <div class="left-column">
+          <div class="bet-form">
+            <input
+              id="betAmount"
+              type="number"
+              name="betAmount"
+              [(ngModel)]="betAmount"
+              (ngModelChange)="betAmount = $event === '' ? null : +$event"
+              placeholder="Enter amount"
+              min="0"
+              step="1"
+              [disabled]="countdown <= 0 && !debugMode"
+            />
+
+            <!-- Place Bet Button -->
+            <button
+              (click)="placeBet()"
+              [disabled]="countdown <= 0 && !debugMode"
+            >
+              Place Bet
+            </button>
+          </div>
+
+          <button *ngIf="isCountdownEnded && isMultipleCandidates" class="shuffle-btn" (click)="toggleSpinWheel()">Shuffling</button>
+
+          @if (winner) {
+            <div class="winner-display">
+              <h3>Winner: {{ winner }}</h3>
+            </div>
+          }
+
+          <div class="bets">
+            <h4>All Bets</h4>
+            <div class="bets-table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Ticket ID</th>
+                    <th>Latest Amount</th>
+                    <th>Amounts History</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (bet of allBets; track $index) {
+                    <tr [class.highlight]="isTopBet(bet.ticketId)">
+                      <td>{{ bet.ticketId }}</td>
+                      <td>₹{{ bet.latestAmount }}</td>
+                      <td>{{ bet.amountsHistory }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="right-column">
+          <!-- Spin Wheel -->
+          <div *ngIf="showSpinWheel" class="spin-wheel-container">
+            <canvas id="spinWheelCanvas" width="200" height="200"></canvas>
+          </div>
+
+          <div class="charts-section">
+            <div class="chart-card">
+              <h3>Bar Chart</h3>
+              <canvas id="barChart"></canvas>
+            </div>
+            <div class="chart-card">
+              <h3>Line Chart</h3>
+              <canvas id="lineChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="graph">
+        <!-- <h4>Graph Placeholder</h4> -->
+      </div>
+    </div>
+  }
+</div>
